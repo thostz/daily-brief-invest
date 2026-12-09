@@ -1,0 +1,58 @@
+name: อัปเดตข่าวและข้อมูลการลงทุน
+
+on:
+  schedule:
+    - cron: '0 0 * * *'     # 07:00 น. เวลาไทย (00:00 UTC)
+    - cron: '30 10 * * *'   # 17:30 น. เวลาไทย (10:30 UTC)
+  workflow_dispatch:        # กดรันเองได้ที่แท็บ Actions
+  push:
+    branches: [main]
+    paths-ignore: ['status/**', 'README.md']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: ดึงข่าว ราคา และคำนวณสัญญาณทางเทคนิค
+        run: python3 scripts/build_data.py --prev "${{ steps.pages.outputs.base_url }}/data"
+
+      - name: บันทึกสถานะรอบล่าสุด (กันไม่ให้ GitHub ปิดตารางเวลาเมื่อ repo ไม่มีความเคลื่อนไหว 60 วัน)
+        if: github.event_name != 'push'
+        run: |
+          mkdir -p status
+          python3 - <<'EOF'
+          import json
+          d = json.load(open('site/data/latest.json', encoding='utf-8'))
+          json.dump({'generated_at': d['generated_at'], 'assets': len(d['assets']), 'errors': d['errors']},
+                    open('status/last-run.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status/last-run.json
+          git commit -m "status: update $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
+          git push || echo "push skipped"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

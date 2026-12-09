@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปข่าวและการลงทุนรายวัน</title>
+<meta name="description" content="สรุปข่าวสำคัญประจำวัน และวิเคราะห์สัญญาณทางเทคนิคของหุ้นไทย หุ้นสหรัฐ ทองคำ และคริปโต อัปเดตอัตโนมัติวันละ 2 รอบ">
+<meta name="theme-color" content="#16191c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Daily Brief">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#brief" aria-label="หน้าสรุป">
+      <img src="icons/icon-192.png" alt="" width="28" height="28">
+      <span>Daily Brief</span>
+    </a>
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <a href="#brief" data-tab="brief">สรุปวันนี้</a>
+      <a href="#news" data-tab="news">ข่าว</a>
+      <a href="#invest" data-tab="invest">การลงทุน</a>
+    </nav>
+    <div class="status">
+      <span id="upd" class="upd">กำลังโหลด…</span>
+      <button id="refresh" class="icon-btn" type="button" aria-label="โหลดข้อมูลใหม่" title="โหลดข้อมูลใหม่">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="install" class="install" type="button" hidden>ติดตั้งแอป</button>
+    </div>
+  </div>
+  <div id="notice" class="notice" hidden></div>
+</header>
+
+<main id="app">
+  <section class="band loading" id="boot">
+    <p>กำลังโหลดข้อมูลล่าสุด…</p>
+  </section>
+</main>
+
+<nav class="bottom" aria-label="เมนูหลัก (มือถือ)">
+  <a href="#brief" data-tab="brief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><span>สรุป</span></a>
+  <a href="#news" data-tab="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-4 0M8 8h4M8 12h4M8 16h4"/></svg><span>ข่าว</span></a>
+  <a href="#invest" data-tab="invest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15v-4M12 15V6M17 15v-7"/></svg><span>ลงทุน</span></a>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "_help": "รายการสินทรัพย์ที่ติดตาม แก้ไข/เพิ่ม/ลบได้ | symbol = สัญลักษณ์ของ Yahoo Finance (หุ้นไทยลงท้าย .BK) | group: th, us, gold, crypto | kind: index, stock, commodity, crypto | news.th / news.en = คำค้นข่าว Google News ภาษาไทย/อังกฤษ | hourly = true ใช้ข้อมูลรายชั่วโมงรวมเป็นรายวัน (สำหรับดัชนีที่ Yahoo ไม่มีข้อมูลรายวัน) | kw = คำที่ต้องอยู่ในหัวข่าวจึงนับว่าเกี่ยวข้อง (ถ้าไม่ระบุ จะใช้ชื่อและคำค้นข่าว)",
+  "aux": {
+    "usdthb": "THB=X"
+  },
+  "assets": [
+    {"id": "set", "symbol": "^SET.BK", "name": "SET Index", "name_th": "ดัชนีตลาดหลักทรัพย์ฯ", "group": "th", "kind": "index", "hourly": true, "news": {"th": "ตลาดหุ้นไทย OR ดัชนี SET"}, "kw": ["หุ้นไทย", "SET", "ตลาดหุ้น", "ดัชนี"]},
+    {"id": "ptt", "symbol": "PTT.BK", "name": "PTT", "name_th": "ปตท.", "group": "th", "kind": "stock", "news": {"th": "หุ้น PTT OR หุ้น ปตท"}},
+    {"id": "pttep", "symbol": "PTTEP.BK", "name": "PTTEP", "name_th": "ปตท.สำรวจและผลิตปิโตรเลียม", "group": "th", "kind": "stock", "news": {"th": "หุ้น PTTEP OR ปตท.สผ."}},
+    {"id": "aot", "symbol": "AOT.BK", "name": "AOT", "name_th": "ท่าอากาศยานไทย", "group": "th", "kind": "stock", "news": {"th": "หุ้น AOT OR ท่าอากาศยานไทย OR ทอท"}},
+    {"id": "cpall", "symbol": "CPALL.BK", "name": "CPALL", "name_th": "ซีพี ออลล์", "group": "th", "kind": "stock", "news": {"th": "หุ้น CPALL OR ซีพี ออลล์ OR ซีพีออลล์"}},
+    {"id": "advanc", "symbol": "ADVANC.BK", "name": "ADVANC", "name_th": "แอดวานซ์ อินโฟร์ เซอร์วิส", "group": "th", "kind": "stock", "news": {"th": "หุ้น ADVANC OR เอไอเอส OR AIS"}},
+    {"id": "true", "symbol": "TRUE.BK", "name": "TRUE", "name_th": "ทรู คอร์ปอเรชั่น", "group": "th", "kind": "stock", "news": {"th": "หุ้น TRUE OR ทรู คอร์ปอเรชั่น"}},
+    {"id": "kbank", "symbol": "KBANK.BK", "name": "KBANK", "name_th": "ธนาคารกสิกรไทย", "group": "th", "kind": "stock", "news": {"th": "หุ้น KBANK OR กสิกรไทย"}},
+    {"id": "scb", "symbol": "SCB.BK", "name": "SCB", "name_th": "เอสซีบี เอกซ์", "group": "th", "kind": "stock", "news": {"th": "หุ้น SCB OR เอสซีบี เอกซ์"}},
+    {"id": "bbl", "symbol": "BBL.BK", "name": "BBL", "name_th": "ธนาคารกรุงเทพ", "group": "th", "kind": "stock", "news": {"th": "หุ้น BBL OR ธนาคารกรุงเทพ"}},
+    {"id": "ktb", "symbol": "KTB.BK", "name": "KTB", "name_th": "ธนาคารกรุงไทย", "group": "th", "kind": "stock", "news": {"th": "หุ้น KTB OR กรุงไทย"}},
+    {"id": "delta", "symbol": "DELTA.BK", "name": "DELTA", "name_th": "เดลต้า อีเลคโทรนิคส์", "group": "th", "kind": "stock", "news": {"th": "หุ้น DELTA OR เดลต้า อีเลคโทรนิคส์"}},
+    {"id": "gulf", "symbol": "GULF.BK", "name": "GULF", "name_th": "กัลฟ์ ดีเวลลอปเมนท์", "group": "th", "kind": "stock", "news": {"th": "หุ้น GULF OR กัลฟ์"}},
+    {"id": "bdms", "symbol": "BDMS.BK", "name": "BDMS", "name_th": "กรุงเทพดุสิตเวชการ", "group": "th", "kind": "stock", "news": {"th": "หุ้น BDMS OR กรุงเทพดุสิตเวชการ"}},
+    {"id": "cpn", "symbol": "CPN.BK", "name": "CPN", "name_th": "เซ็นทรัลพัฒนา", "group": "th", "kind": "stock", "news": {"th": "หุ้น CPN OR เซ็นทรัลพัฒนา"}},
+    {"id": "scc", "symbol": "SCC.BK", "name": "SCC", "name_th": "ปูนซิเมนต์ไทย", "group": "th", "kind": "stock", "news": {"th": "หุ้น SCC OR เอสซีจี"}},
+
+    {"id": "spx", "symbol": "^GSPC", "name": "S&P 500", "name_th": "ดัชนี S&P 500", "group": "us", "kind": "index", "news": {"th": "หุ้นสหรัฐ OR S&P 500 OR ดาวโจนส์", "en": "stock market S&P 500"}, "kw": ["S&P", "หุ้นสหรัฐ", "ตลาดหุ้นสหรัฐ", "ดาวโจนส์", "Dow", "Wall Street", "วอลล์สตรีท", "stocks"]},
+    {"id": "ndx", "symbol": "^IXIC", "name": "Nasdaq", "name_th": "ดัชนี Nasdaq", "group": "us", "kind": "index", "news": {"th": "Nasdaq OR แนสแดก", "en": "Nasdaq composite"}, "kw": ["Nasdaq", "แนสแดก", "หุ้นเทค", "tech stocks"]},
+    {"id": "nvda", "symbol": "NVDA", "name": "NVIDIA", "name_th": "เอ็นวิเดีย", "group": "us", "kind": "stock", "news": {"th": "Nvidia OR เอ็นวิเดีย", "en": "Nvidia stock"}},
+    {"id": "aapl", "symbol": "AAPL", "name": "Apple", "name_th": "แอปเปิล", "group": "us", "kind": "stock", "news": {"th": "หุ้น Apple OR หุ้นแอปเปิล", "en": "Apple stock"}},
+    {"id": "msft", "symbol": "MSFT", "name": "Microsoft", "name_th": "ไมโครซอฟท์", "group": "us", "kind": "stock", "news": {"th": "Microsoft OR ไมโครซอฟท์", "en": "Microsoft stock"}},
+    {"id": "amzn", "symbol": "AMZN", "name": "Amazon", "name_th": "แอมะซอน", "group": "us", "kind": "stock", "news": {"th": "Amazon OR แอมะซอน", "en": "Amazon stock"}},
+    {"id": "googl", "symbol": "GOOGL", "name": "Alphabet", "name_th": "อัลฟาเบท (กูเกิล)", "group": "us", "kind": "stock", "news": {"th": "Alphabet OR กูเกิล หุ้น", "en": "Alphabet Google stock"}},
+    {"id": "meta", "symbol": "META", "name": "Meta", "name_th": "เมตา", "group": "us", "kind": "stock", "news": {"th": "Meta OR เมตา หุ้น", "en": "Meta Platforms stock"}},
+    {"id": "tsla", "symbol": "TSLA", "name": "Tesla", "name_th": "เทสลา", "group": "us", "kind": "stock", "news": {"th": "Tesla OR เทสลา", "en": "Tesla stock"}},
+    {"id": "avgo", "symbol": "AVGO", "name": "Broadcom", "name_th": "บรอดคอม", "group": "us", "kind": "stock", "news": {"th": "Broadcom OR บรอดคอม", "en": "Broadcom stock"}},
+    {"id": "jpm", "symbol": "JPM", "name": "JPMorgan", "name_th": "เจพีมอร์แกน", "group": "us", "kind": "stock", "news": {"th": "JPMorgan OR เจพีมอร์แกน", "en": "JPMorgan stock"}},
+    {"id": "lly", "symbol": "LLY", "name": "Eli Lilly", "name_th": "อีไล ลิลลี่", "group": "us", "kind": "stock", "news": {"th": "Eli Lilly OR อีไลลิลลี่", "en": "Eli Lilly stock"}},
+
+    {"id": "gold", "symbol": "GC=F", "name": "Gold", "name_th": "ทองคำ", "group": "gold", "kind": "commodity", "news": {"th": "ราคาทองคำ OR ทองคำ", "en": "gold price"}, "kw": ["ทอง", "gold"]},
+
+    {"id": "btc", "symbol": "BTC-USD", "name": "Bitcoin", "name_th": "บิทคอยน์", "group": "crypto", "kind": "crypto", "news": {"th": "Bitcoin OR บิทคอยน์", "en": "Bitcoin price"}, "kw": ["Bitcoin", "บิทคอยน์", "บิตคอยน์", "BTC", "คริปโต", "crypto"]},
+    {"id": "eth", "symbol": "ETH-USD", "name": "Ethereum", "name_th": "อีเธอเรียม", "group": "crypto", "kind": "crypto", "news": {"th": "Ethereum OR อีเธอเรียม", "en": "Ethereum price"}, "kw": ["Ethereum", "อีเธอเรียม", "ETH", "Ether"]}
+  ]
+}
