@@ -329,7 +329,7 @@ function gtaCard(g) {
       <tr><th>ทองรูปพรรณ</th><td class="r num">${p(g.orn_buy)}</td><td class="r num"><b>${p(g.orn_sell)}</b></td></tr>
     </table>
     <p class="small mute" style="margin:8px 0 0">ประกาศ ณ ${esc(g.as_of)}${old ? ' — เป็นราคาล่าสุดของวันก่อน (วันนี้สมาคมฯ ยังไม่ประกาศตอนที่แอปดึงข้อมูล)' : ''}${g.stale ? ' · รอบนี้ดึงราคาไม่สำเร็จ แสดงราคารอบก่อน' : ''}<br>
-    แอปดึงราคาวันละ 2 รอบ (07:00 และ 17:30 น.) สมาคมฯ อาจประกาศราคาใหม่ระหว่างวัน ดูราคาล่าสุดได้ที่ <a href="${href(g.url)}" target="_blank" rel="noopener noreferrer">goldtraders.or.th</a></p>
+    แอปดึงราคาวันละ 2 รอบ (07:00 และ 17:30 น.) สมาคมฯ อาจประกาศราคาใหม่ระหว่างวัน ดูราคาล่าสุดได้ที่ <a href="${href(g.url)}" target="_blank" rel="noopener noreferrer">goldtraders.or.th</a>${g.via === 'thai-gold-api' ? '<br>ที่มา: <a href="https://github.com/max180643/thai-gold-api" target="_blank" rel="noopener noreferrer">thai-gold-api</a> (บริการภายนอกที่ดึงราคาต่อจากเว็บสมาคมฯ)' : ''}</p>
   </div>`;
 }
 

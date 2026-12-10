@@ -28,7 +28,10 @@ BKK = dt.timezone(dt.timedelta(hours=7))
 UA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "th,en;q=0.8"}
 HISTORY_BARS = 260          # จำนวนแท่งที่ส่งไปวาดกราฟ (~1 ปี)
 GOLD_BAHT_FACTOR = 15.244 / 31.1035 * 0.965   # 1 บาททองคำ 96.5% เทียบ 1 ออนซ์
-GTA_URL = "https://classic.goldtraders.or.th/"  # เว็บสมาคมค้าทองคำ (เวอร์ชันที่แสดงราคาใน HTML)
+# ราคาทองตามประกาศสมาคมค้าทองคำ: เว็บสมาคมฯ ไม่ให้เซิร์ฟเวอร์ GitHub ดึงข้อมูล (403)
+# จึงใช้ thai-gold-api (https://github.com/max180643/thai-gold-api) ซึ่งดึงต่อจากเว็บสมาคมฯ เป็นหลัก
+GTA_TP_API = "https://api.chnwt.dev/thai-gold-api/latest"
+GTA_URL = "https://classic.goldtraders.or.th/"  # สำรอง: เว็บสมาคมฯ โดยตรง (ใช้ได้เมื่อรันบนเครื่องทั่วไป)
 
 
 def log(*a):
@@ -106,18 +109,14 @@ def fetch_chart(symbol, hourly=False):
 
 def fetch_gta():
     """ราคาทองคำตามประกาศสมาคมค้าทองคำ (ทองคำแท่ง/รูปพรรณ 96.5% รับซื้อ/ขายออก)"""
-    page = http_get(GTA_URL).decode("utf-8", "replace")
+    try:
+        return fetch_gta_tp()
+    except Exception as e:  # noqa: BLE001
+        log("thai-gold-api ใช้ไม่ได้ ลองเว็บสมาคมฯ โดยตรง:", e)
+        return fetch_gta_html()
 
-    def lab(name):
-        m = re.search(r'id="DetailPlace_uc_goldprices1_lbl%s"[^>]*>(.*?)</' % name, page, re.S)
-        if not m:
-            raise ValueError(f"ไม่พบช่อง {name} ในหน้าเว็บสมาคมฯ")
-        return " ".join(re.sub(r"<[^>]+>", " ", html.unescape(m.group(1))).split())
 
-    num = lambda t: float(t.replace(",", ""))  # noqa: E731
-    out = {"bar_buy": num(lab("BLBuy")), "bar_sell": num(lab("BLSell")),
-           "orn_buy": num(lab("OMBuy")), "orn_sell": num(lab("OMSell")),
-           "as_of": lab("AsTime"), "url": "https://www.goldtraders.or.th/"}
+def _gta_finish(out):
     if not (1000 < out["bar_sell"] < 1_000_000):
         raise ValueError(f"ราคาผิดปกติ: {out['bar_sell']}")
     # "10/12/2569 เวลา 10:02 น. (ครั้งที่ 5)" -> เวลา ISO + ครั้งที่
@@ -129,6 +128,35 @@ def fetch_gta():
     if r:
         out["round"] = int(r.group(1))
     return out
+
+
+def fetch_gta_tp():
+    j = json.loads(http_get(GTA_TP_API))
+    if j.get("status") != "success":
+        raise ValueError(f"thai-gold-api ตอบสถานะ {j.get('status')}")
+    r = j["response"]
+    num = lambda t: float(str(t).replace(",", ""))  # noqa: E731
+    return _gta_finish({
+        "bar_buy": num(r["price"]["gold_bar"]["buy"]), "bar_sell": num(r["price"]["gold_bar"]["sell"]),
+        "orn_buy": num(r["price"]["gold"]["buy"]), "orn_sell": num(r["price"]["gold"]["sell"]),
+        "as_of": " ".join(f"{r['update_date']} {r['update_time']}".split()),
+        "url": "https://www.goldtraders.or.th/", "via": "thai-gold-api"})
+
+
+def fetch_gta_html():
+    page = http_get(GTA_URL).decode("utf-8", "replace")
+
+    def lab(name):
+        m = re.search(r'id="DetailPlace_uc_goldprices1_lbl%s"[^>]*>(.*?)</' % name, page, re.S)
+        if not m:
+            raise ValueError(f"ไม่พบช่อง {name} ในหน้าเว็บสมาคมฯ")
+        return " ".join(re.sub(r"<[^>]+>", " ", html.unescape(m.group(1))).split())
+
+    num = lambda t: float(t.replace(",", ""))  # noqa: E731
+    out = {"bar_buy": num(lab("BLBuy")), "bar_sell": num(lab("BLSell")),
+           "orn_buy": num(lab("OMBuy")), "orn_sell": num(lab("OMSell")),
+           "as_of": lab("AsTime"), "url": "https://www.goldtraders.or.th/", "via": "goldtraders.or.th"}
+    return _gta_finish(out)
 
 
 # ---------------------------------------------------------------- ตัวช่วย
@@ -789,7 +817,7 @@ def build(out_dir, prev_base=None):
         "markets": markets, "highlights": highlights, "assets": assets, "news": news_out,
         "errors": errors,
         "sources": ["Yahoo Finance (ราคาย้อนหลังรายวัน, อาจล่าช้า 15–20 นาที)",
-                    "สมาคมค้าทองคำ (ราคาทองคำแท่ง/รูปพรรณตามประกาศ)",
+                    "ราคาทองตามประกาศสมาคมค้าทองคำ ผ่าน thai-gold-api (api.chnwt.dev)",
                     "Google News RSS (ข่าวจากสำนักข่าวไทยและต่างประเทศ)"],
     }
     with open(os.path.join(out_dir, "latest.json"), "w", encoding="utf-8") as fh:
