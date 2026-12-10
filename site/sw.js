@@ -2,7 +2,7 @@
    - ไฟล์แอป: แสดงจากแคชทันที แล้วอัปเดตเบื้องหลัง (stale-while-revalidate)
    - ข้อมูล (data/): ดึงจากเน็ตก่อน ถ้าไม่ได้ใช้ข้อมูลล่าสุดที่เก็บไว้ (network-first)
    - ฟอนต์ Google: เก็บแคชครั้งแรกแล้วใช้ต่อ */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`, DATA = 'data', FONTS = 'fonts';
 const ASSETS = ['./', './index.html', './app.js', './style.css', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];

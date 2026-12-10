@@ -28,6 +28,7 @@ BKK = dt.timezone(dt.timedelta(hours=7))
 UA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "th,en;q=0.8"}
 HISTORY_BARS = 260          # จำนวนแท่งที่ส่งไปวาดกราฟ (~1 ปี)
 GOLD_BAHT_FACTOR = 15.244 / 31.1035 * 0.965   # 1 บาททองคำ 96.5% เทียบ 1 ออนซ์
+GTA_URL = "https://classic.goldtraders.or.th/"  # เว็บสมาคมค้าทองคำ (เวอร์ชันที่แสดงราคาใน HTML)
 
 
 def log(*a):
@@ -101,6 +102,33 @@ def fetch_chart(symbol, hourly=False):
                      rows[-1][4])
             rows.append([d, o, max(hi, p, o), min(lo, p, o), p, vol])
     return meta, rows
+
+
+def fetch_gta():
+    """ราคาทองคำตามประกาศสมาคมค้าทองคำ (ทองคำแท่ง/รูปพรรณ 96.5% รับซื้อ/ขายออก)"""
+    page = http_get(GTA_URL).decode("utf-8", "replace")
+
+    def lab(name):
+        m = re.search(r'id="DetailPlace_uc_goldprices1_lbl%s"[^>]*>(.*?)</' % name, page, re.S)
+        if not m:
+            raise ValueError(f"ไม่พบช่อง {name} ในหน้าเว็บสมาคมฯ")
+        return " ".join(re.sub(r"<[^>]+>", " ", html.unescape(m.group(1))).split())
+
+    num = lambda t: float(t.replace(",", ""))  # noqa: E731
+    out = {"bar_buy": num(lab("BLBuy")), "bar_sell": num(lab("BLSell")),
+           "orn_buy": num(lab("OMBuy")), "orn_sell": num(lab("OMSell")),
+           "as_of": lab("AsTime"), "url": "https://www.goldtraders.or.th/"}
+    if not (1000 < out["bar_sell"] < 1_000_000):
+        raise ValueError(f"ราคาผิดปกติ: {out['bar_sell']}")
+    # "10/12/2569 เวลา 10:02 น. (ครั้งที่ 5)" -> เวลา ISO + ครั้งที่
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})\D+(\d{1,2}):(\d{2})", out["as_of"])
+    if m:
+        d, mo, y, hh, mi = map(int, m.groups())
+        out["time"] = dt.datetime(y - 543, mo, d, hh, mi, tzinfo=BKK).isoformat()
+    r = re.search(r"ครั้งที่\s*(\d+)", out["as_of"])
+    if r:
+        out["round"] = int(r.group(1))
+    return out
 
 
 # ---------------------------------------------------------------- ตัวช่วย
@@ -608,6 +636,14 @@ def build(out_dir, prev_base=None):
         if a["id"] == "gold" and usdthb:
             item["thb"] = {"usdthb": rnd(usdthb, 3),
                            "baht_weight": round(price * usdthb * GOLD_BAHT_FACTOR / 50) * 50}
+        if a["id"] == "gold":
+            try:
+                item["gta"] = fetch_gta()
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"ราคาสมาคมค้าทองคำ: {e}")
+                old = next((x for x in (prev or {}).get("assets", []) if x["id"] == "gold"), None)
+                if old and old.get("gta"):
+                    item["gta"] = dict(old["gta"], stale=True)
         # ไฟล์ประวัติสำหรับกราฟ
         n0 = max(0, len(c) - HISTORY_BARS)
         sl = lambda arr, p=dp: [rnd(x, p) for x in arr[n0:]]  # noqa: E731
@@ -753,6 +789,7 @@ def build(out_dir, prev_base=None):
         "markets": markets, "highlights": highlights, "assets": assets, "news": news_out,
         "errors": errors,
         "sources": ["Yahoo Finance (ราคาย้อนหลังรายวัน, อาจล่าช้า 15–20 นาที)",
+                    "สมาคมค้าทองคำ (ราคาทองคำแท่ง/รูปพรรณตามประกาศ)",
                     "Google News RSS (ข่าวจากสำนักข่าวไทยและต่างประเทศ)"],
     }
     with open(os.path.join(out_dir, "latest.json"), "w", encoding="utf-8") as fh:

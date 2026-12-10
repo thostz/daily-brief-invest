@@ -145,7 +145,8 @@ function strip(m) {
   if (!lead) return '';
   let meta = `${pill(m.key, m.label)}`;
   if (m.breadth && m.group !== 'gold' && m.group !== 'crypto') meta += `<span>เหนือ SMA50 ${m.breadth.above50}/${m.breadth.n} ตัว</span>`;
-  if (m.group === 'gold' && lead.thb) meta += `<span>≈ ${nf(lead.thb.baht_weight, 0)} บาท/บาททองคำ</span>`;
+  if (m.group === 'gold' && lead.gta) meta += `<span>สมาคมฯ ทองแท่งขายออก <b class="num">${nf(lead.gta.bar_sell, 0)}</b> บาท</span>`;
+  if (m.group === 'gold' && lead.thb) meta += `<span>Futures ≈ ${nf(lead.thb.baht_weight, 0)} บาท/บาททองคำ</span>`;
   if (m.group === 'crypto') m.ids.slice(1).forEach(id => { const a = BY[id]; if (a) meta += `<span>${esc(a.name)} <b class="${cls(a.chg_pct)}">${sp(a.chg_pct)}</b></span>`; });
   return `<a class="strip bk-${esc(m.key)}" href="#a-${esc(lead.id)}">
     <div class="nm">${esc(m.title)} <span class="mute small">· ${esc(lead.name)}</span></div>
@@ -279,7 +280,7 @@ function renderInvest() {
         <li><b>คะแนน −100 ถึง +100:</b> ตั้งแต่ +50 = ซื้อ, +20 ถึง +49 = ทยอยสะสม, −19 ถึง +19 = ถือ/รอดู, −20 ถึง −49 = ระวัง/ลดน้ำหนัก, −50 ลงไป = ขาย/หลีกเลี่ยง</li>
         <li><b>คะแนนรวม</b> = 45% ระยะสั้น + 45% ระยะกลาง + โทนข่าว (สูงสุด ±10) — โทนข่าววิเคราะห์จากคำในหัวข่าว 3 วันล่าสุดแบบอัตโนมัติ อาจคลาดเคลื่อน</li>
         <li><b>แนวรับ/แนวต้าน:</b> จากจุดต่ำ/สูง 10 วัน 20 วัน 52 สัปดาห์, EMA20, SMA50, SMA200, Bollinger และ Pivot Point · <b>จุดตัดขาดทุน</b> = ราคา − 2×ATR(14)</li>
-        <li><b>ข้อจำกัด:</b> ใช้ราคารายวันจาก Yahoo Finance (อาจล่าช้า) · ทองคำใช้ Gold Futures (COMEX) ราคาเป็นบาทเป็นค่าประมาณจาก USD/THB ไม่ใช่ราคาประกาศของสมาคมค้าทองคำ · สัญญาณทางเทคนิคไม่ได้พิจารณางบการเงินหรือมูลค่าพื้นฐาน</li>
+        <li><b>ข้อจำกัด:</b> ใช้ราคารายวันจาก Yahoo Finance (อาจล่าช้า) · ทองคำใช้ Gold Futures (COMEX) ราคาเป็นบาทที่คำนวณจาก Futures เป็นค่าประมาณจาก USD/THB (ราคาประกาศของสมาคมค้าทองคำแสดงแยกในหน้าทองคำ) · สัญญาณทางเทคนิคไม่ได้พิจารณางบการเงินหรือมูลค่าพื้นฐาน</li>
       </ul></details>
   </div></section>${footer()}`;
   const list = () => {
@@ -316,6 +317,22 @@ function sigCard(title, sig, note) {
     ${note ? `<p class="small mute">${note}</p>` : ''}</div>`;
 }
 
+function gtaCard(g) {
+  const p = v => nf(v, Number.isInteger(v) ? 0 : 2);
+  const today = bkk(new Date().toISOString(), { dateStyle: 'short' });
+  const old = g.time && bkk(g.time, { dateStyle: 'short' }) !== today;
+  return `<div class="card" style="margin-bottom:14px">
+    <h3>ราคาทองตามประกาศสมาคมค้าทองคำ <span class="small mute">ทองคำ 96.5% · บาทละ (บาท)</span></h3>
+    <table style="margin-top:6px">
+      <tr><th></th><th class="r">รับซื้อ</th><th class="r">ขายออก</th></tr>
+      <tr><th>ทองคำแท่ง</th><td class="r num">${p(g.bar_buy)}</td><td class="r num"><b>${p(g.bar_sell)}</b></td></tr>
+      <tr><th>ทองรูปพรรณ</th><td class="r num">${p(g.orn_buy)}</td><td class="r num"><b>${p(g.orn_sell)}</b></td></tr>
+    </table>
+    <p class="small mute" style="margin:8px 0 0">ประกาศ ณ ${esc(g.as_of)}${old ? ' — เป็นราคาล่าสุดของวันก่อน (วันนี้สมาคมฯ ยังไม่ประกาศตอนที่แอปดึงข้อมูล)' : ''}${g.stale ? ' · รอบนี้ดึงราคาไม่สำเร็จ แสดงราคารอบก่อน' : ''}<br>
+    แอปดึงราคาวันละ 2 รอบ (07:00 และ 17:30 น.) สมาคมฯ อาจประกาศราคาใหม่ระหว่างวัน ดูราคาล่าสุดได้ที่ <a href="${href(g.url)}" target="_blank" rel="noopener noreferrer">goldtraders.or.th</a></p>
+  </div>`;
+}
+
 function renderDetail(id) {
   const a = BY[id];
   if (!a) {
@@ -336,6 +353,7 @@ function renderDetail(id) {
         <div class="num ${cls(a.chg)}">${sv(a.chg, dp)} (${sp(a.chg_pct)})</div>
         <div class="small mute">ราคา ณ ${esc(thDate(a.date))}${a.stale ? ' · ใช้ข้อมูลรอบก่อน' : ''}</div></div>
     </div>
+    ${a.gta ? gtaCard(a.gta) : ''}
     ${a.thb ? `<div class="card" style="margin-bottom:14px"><b>ราคาทองคำโดยประมาณ:</b> ≈ <span class="num">${nf(a.thb.baht_weight, 0)}</span> บาท ต่อทองคำแท่ง 96.5% หนัก 1 บาท
       <span class="small mute">(คำนวณจาก ${nf(a.price, 2)} USD/ออนซ์ × ${nf(a.thb.usdthb, 3)} บาท/USD — ไม่ใช่ราคาประกาศของสมาคมค้าทองคำ)</span></div>` : ''}
     <div class="plan bk-${esc(a.overall?.key || a.short.key)}"><h3>คำแนะนำรวม: ${pill(a.overall?.key || a.short.key, a.overall?.label || a.short.label)}
