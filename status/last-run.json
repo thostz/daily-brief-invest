@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-15T07:49:35.467775Z",
+ "generated_at": "2026-12-16T04:48:11.561563Z",
  "assets": 31,
  "errors": [
-  "news gold th: not well-formed (invalid token): line 33, column 191"
+  "news gold th: not well-formed (invalid token): line 23, column 191"
  ]
 }
