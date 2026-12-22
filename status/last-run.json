@@ -1,5 +1,7 @@
 {
- "generated_at": "2026-12-22T04:29:57.433843Z",
+ "generated_at": "2026-12-22T17:37:20.169541Z",
  "assets": 31,
- "errors": []
+ "errors": [
+  "news tech: HTTP Error 429: Too Many Requests"
+ ]
 }
