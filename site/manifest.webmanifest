@@ -3,7 +3,7 @@
   "short_name": "Daily Brief",
   "description": "สรุปข่าวสำคัญประจำวัน และวิเคราะห์สัญญาณทางเทคนิคของหุ้นไทย หุ้นสหรัฐ ทองคำ และคริปโต",
   "lang": "th",
-  "start_url": "./#brief",
+  "start_url": "./#news",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -16,7 +16,7 @@
     {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "ข่าวประจำวัน", "url": "./#news", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "สรุปวันนี้", "url": "./?shortcut#brief", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
     {"name": "วิเคราะห์การลงทุน", "url": "./#invest", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }

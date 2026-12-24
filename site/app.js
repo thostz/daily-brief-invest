@@ -99,7 +99,7 @@ function updStatus() {
 /* ---------- เส้นทาง (hash) */
 function route(force) {
   if (!DATA) return;
-  const h = decodeURIComponent(location.hash.slice(1)) || 'brief';
+  const h = decodeURIComponent(location.hash.slice(1)) || 'news';
   if (!force && h === lastHash) return;
   const changed = h !== lastHash;
   lastHash = h;
@@ -562,6 +562,9 @@ if ('serviceWorker' in navigator) {
 }
 
 $('#refresh').addEventListener('click', () => load(true));
+// แอปที่ติดตั้งไว้ก่อนหน้านี้เปิดด้วย #brief เสมอ — ตอนเปิดใหม่ให้เริ่มที่หน้าข่าว (ถ้าแค่รีเฟรชให้อยู่หน้าเดิม)
+if (standalone && !location.search && location.hash === '#brief' && performance.getEntriesByType('navigation')[0]?.type === 'navigate')
+  history.replaceState(null, '', '#news');
 window.addEventListener('hashchange', () => route());
 window.addEventListener('online', () => { if (DATA) updStatus(); });
 window.addEventListener('offline', () => { if (DATA) updStatus(); });
