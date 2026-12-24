@@ -158,6 +158,23 @@ h3{font-size:17px;font-weight:600}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 select{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px}
 
+/* แถบข่าวในหน้าสรุป */
+.nband{background:var(--panel);border-top:4px solid var(--red);border-bottom:1px solid var(--line);padding:18px max(4vw,14px)}
+.nband .sec-h{margin-bottom:10px}
+.nband-all{font-size:14px;color:var(--mute);display:inline-flex;align-items:center;min-height:44px}
+.nband .chips{flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px;padding:3px;scrollbar-width:none}
+.nband .chips::-webkit-scrollbar{display:none}
+.nband .chip{flex:none}
+.ncards{list-style:none;margin:0;padding:3px 3px 8px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+.ncards:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.ncards li{flex:0 0 min(280px,78vw);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  background:var(--panel2);border-radius:8px;padding:12px 14px}
+.ncards a{text-decoration:none;font-weight:500;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ncards a:hover{text-decoration:underline}
+.ncards .src{font-size:13px;color:var(--mute);display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}
+.ncards .tag{background:var(--panel)}
+.ncards .empty{background:none}
+
 /* ---------- asset list */
 .alist{background:var(--panel);border-radius:var(--r);overflow:hidden}
 .arow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) 96px repeat(3,minmax(0,1.1fr));gap:10px;align-items:center;

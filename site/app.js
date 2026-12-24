@@ -178,9 +178,10 @@ function renderBrief() {
   }).join('') : '<p class="empty">วันนี้ยังไม่มีตัวที่เข้าเกณฑ์</p>'}</div>`;
 
   $('#app').innerHTML = `
+  ${newsStrip()}
   <section class="band"><div class="wrap hero">
     <div class="h-t">
-      <p class="eyebrow">${esc(bkk(D.generated_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} · ${sess}</p>
+      <p class="eyebrow"><b>การลงทุน</b> · ${esc(bkk(D.generated_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} · ${sess}</p>
       <h1>${esc(headline())}</h1>
     </div>
       <div class="readout">
@@ -218,11 +219,37 @@ function renderBrief() {
     }).join('')}</ul>` : '<p class="empty">ไม่มีสัญญาณใหม่ที่มีนัยสำคัญ</p>'}
   </div></section>
 
-  <section class="band" style="padding-top:0"><div class="wrap">
-    <div class="sec-h"><h2>ข่าวสำคัญวันนี้</h2><a class="small mute" href="#news">ข่าวทั้งหมด →</a></div>
-    <div class="card"><ul class="news">${(D.news.top || []).map(n => newsItem(n, true)).join('') || '<li class="empty">ยังไม่มีข่าว</li>'}</ul></div>
-  </div></section>
   ${footer()}`;
+  bindNewsStrip();
+}
+
+/* ---------- แถบข่าว (หน้าสรุป) แยกจากข้อมูลการลงทุน */
+function newsStrip() {
+  return `<section class="nband" aria-labelledby="nband-h"><div class="wrap">
+    <div class="sec-h"><h2 id="nband-h">ข่าววันนี้</h2><a class="nband-all" href="#news">ข่าวทั้งหมด →</a></div>
+    <div class="chips" role="group" aria-label="หมวดข่าว">${newsChips()}</div>
+    <ul class="ncards" id="ncards" tabindex="0" aria-label="แถบข่าว เลื่อนซ้าย–ขวาได้"></ul>
+  </div></section>`;
+}
+function bindNewsStrip() {
+  const box = $('#ncards');
+  const draw = () => {
+    box.innerHTML = (DATA.news[state.newsCat] || []).slice(0, 10).map(n => newsItem(n, state.newsCat === 'top')).join('')
+      || '<li class="empty">ยังไม่มีข่าวในหมวดนี้</li>';
+    box.scrollLeft = 0;
+  };
+  bindNewsChips(draw);
+  draw();
+}
+const newsChips = () => Object.entries(CATS).map(([k, v]) =>
+  `<button type="button" class="chip" data-cat="${k}" aria-pressed="${state.newsCat === k}">${v}</button>`).join('');
+function bindNewsChips(onChange) {
+  const chips = $$('.chip[data-cat]');
+  chips.forEach(b => b.addEventListener('click', () => {
+    state.newsCat = b.dataset.cat; store.set('newsCat', state.newsCat);
+    chips.forEach(x => x.setAttribute('aria-pressed', x === b));
+    onChange();
+  }));
 }
 
 function footer() {
@@ -238,8 +265,7 @@ function footer() {
 function renderNews() {
   $('#app').innerHTML = `<section class="band"><div class="wrap">
     <div class="sec-h"><h1>ข่าวประจำวัน</h1><span class="small mute">อัปเดต ${esc(rel(DATA.generated_at))}</span></div>
-    <div class="chips" role="group" aria-label="หมวดข่าว">${Object.entries(CATS).map(([k, v]) =>
-      `<button type="button" class="chip" data-cat="${k}" aria-pressed="${state.newsCat === k}">${v}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="หมวดข่าว">${newsChips()}</div>
     <div class="toolbar"><input class="search" id="nq" type="search" placeholder="ค้นหาหัวข่าว…" value="${esc(state.q)}" aria-label="ค้นหาหัวข่าว"></div>
     <div class="card"><ul class="news" id="nlist"></ul></div>
   </div></section>${footer()}`;
@@ -254,10 +280,7 @@ function renderNews() {
     } else items = DATA.news[state.newsCat] || [];
     $('#nlist').innerHTML = items.map(n => newsItem(n, !!q || state.newsCat === 'top')).join('') || '<li class="empty">ไม่พบข่าว</li>';
   };
-  $$('.chip[data-cat]').forEach(b => b.addEventListener('click', () => {
-    state.newsCat = b.dataset.cat; store.set('newsCat', state.newsCat); state.q = ''; $('#nq').value = '';
-    $$('.chip[data-cat]').forEach(x => x.setAttribute('aria-pressed', x === b)); list();
-  }));
+  bindNewsChips(() => { state.q = ''; $('#nq').value = ''; list(); });
   $('#nq').addEventListener('input', e => { state.q = e.target.value; list(); });
   list();
 }
